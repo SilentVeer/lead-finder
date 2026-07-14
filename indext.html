@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Finder Toolkit</title>
+<style>
+  :root{
+    --ink:#1b2a2e;
+    --paper:#f6f4ee;
+    --card:#ffffff;
+    --line:#dcd8cb;
+    --accent:#1d6e5a;
+    --accent-dark:#0f4a3c;
+    --accent-light:#e3efe9;
+    --warn:#a34a1d;
+    --warn-light:#f6e6db;
+    --muted:#6b6f66;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+  }
+  header{
+    padding:28px 24px 20px;
+    border-bottom:2px solid var(--ink);
+    background:var(--paper);
+  }
+  header h1{
+    margin:0 0 4px;
+    font-size:24px;
+    letter-spacing:0.3px;
+    font-weight:700;
+  }
+  header p{
+    margin:0;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .tabs{
+    display:flex;
+    gap:2px;
+    padding:0 24px;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    padding:12px 18px;
+    background:transparent;
+    border:none;
+    border-bottom:3px solid transparent;
+    font-size:14px;
+    font-weight:600;
+    color:var(--muted);
+    cursor:pointer;
+  }
+  .tab-btn.active{
+    color:var(--ink);
+    border-bottom:3px solid var(--accent);
+  }
+  main{
+    max-width:920px;
+    margin:0 auto;
+    padding:24px;
+  }
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:18px;
+  }
+  .card h2{
+    margin:0 0 4px;
+    font-size:17px;
+  }
+  .card .sub{
+    color:var(--muted);
+    font-size:13px;
+    margin:0 0 16px;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:5px;
+    margin-top:12px;
+  }
+  label:first-child{margin-top:0;}
+  input[type=text], input[type=password], select, textarea{
+    width:100%;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:14px;
+    font-family:inherit;
+    background:#fff;
+  }
+  .row{display:flex; gap:12px; flex-wrap:wrap;}
+  .row > div{flex:1; min-width:180px;}
+  button.primary{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:14px;
+  }
+  button.primary:hover{background:var(--accent-dark);}
+  button.secondary{
+    background:#fff;
+    color:var(--ink);
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  button.secondary:hover{border-color:var(--accent);}
+  .note{
+    background:var(--accent-light);
+    border:1px solid #bcd9cc;
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13px;
+    margin-top:14px;
+  }
+  .warn-box{
+    background:var(--warn-light);
+    border:1px solid #e3bfa0;
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13px;
+    margin-bottom:16px;
+    color:var(--warn);
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    margin-top:10px;
+  }
+  th, td{
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  th{
+    background:#f0ede3;
+    font-weight:700;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    color:var(--muted);
+  }
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    padding:24px;
+    font-size:13px;
+  }
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .badge{
+    display:inline-block;
+    background:var(--accent-light);
+    color:var(--accent-dark);
+    font-size:11px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:10px;
+  }
+  .strategy{
+    border-left:3px solid var(--accent);
+    padding:10px 14px;
+    margin-bottom:14px;
+    background:#fbfaf6;
+  }
+  .strategy h3{margin:0 0 4px; font-size:14px;}
+  .strategy p{margin:0 0 6px; font-size:13px; color:var(--muted);}
+  code{
+    background:#eee9db;
+    padding:2px 6px;
+    border-radius:4px;
+    font-size:12.5px;
+    display:inline-block;
+    margin:3px 0;
+    word-break:break-all;
+  }
+  .del-btn{
+    background:none;
+    border:none;
+    color:var(--warn);
+    cursor:pointer;
+    font-size:12px;
+    font-weight:600;
+  }
+  .small{font-size:12px; color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lead Finder Toolkit</h1>
+  <p>বৈধ পদ্ধতিতে USA/UK ক্লায়েন্ট (web/graphic design, business promotion) খুঁজুন এবং ট্র্যাক করুন</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="search">১. বিজনেস সার্চ</button>
+  <button class="tab-btn" data-tab="manual">২. ম্যানুয়াল লিড / CSV</button>
+  <button class="tab-btn" data-tab="guide">৩. সার্চ স্ট্র্যাটেজি গাইড</button>
+  <button class="tab-btn" data-tab="b2b">৪. B2B ইমেইল ফাইন্ডার</button>
+</div>
+
+<main>
+
+  <!-- TAB 1: SEARCH -->
+  <div class="panel active" id="tab-search">
+    <div class="card">
+      <h2>বিজনেস সার্চ</h2>
+      <p class="sub">ডিফল্ট ফ্রি সোর্স (কোনো key লাগে না)। আরও সমৃদ্ধ ডাটার জন্য নিচে ঐচ্ছিকভাবে আপনার Google Places API key দিতে পারেন।</p>
+
+      <label>Google Places API key (ঐচ্ছিক — থাকলে বেশি নির্ভুল ফলাফল পাবেন)</label>
+      <input type="password" id="apiKey" placeholder="AIza... (খালি রাখলে ফ্রি সোর্স ব্যবহার হবে)">
+
+      <div class="row">
+        <div>
+          <label>কী ধরনের বিজনেস</label>
+          <input type="text" id="keyword" placeholder="যেমন: restaurant, real estate agency, boutique shop">
+        </div>
+        <div>
+          <label>লোকেশন / শহর</label>
+          <input type="text" id="location" placeholder="যেমন: Austin Texas USA / Manchester UK">
+        </div>
+      </div>
+      <button class="primary" id="searchBtn">সার্চ করুন</button>
+      <div class="note">
+        <strong>ডাটা কোথা থেকে আসছে:</strong> key খালি রাখলে OpenStreetMap (ফ্রি, ওপেন) থেকে ফলাফল আসবে — নাম-ঠিকানা পাবেন, ফোন/ওয়েবসাইট মাঝে মাঝে। Google Places key দিলে বেশি নির্ভুল ও সমৃদ্ধ ডাটা (রেটিং, ফোন, ওয়েবসাইট) পাবেন।
+      </div>
+      <div id="searchStatus" class="small" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" id="resultsCard" style="display:none;">
+      <div class="toolbar">
+        <h2 style="margin:0;">ফলাফল</h2>
+        <span class="badge" id="resultCount">0</span>
+      </div>
+      <table id="resultsTable">
+        <thead><tr><th>নাম</th><th>ঠিকানা</th><th>ফোন</th><th>ওয়েবসাইট</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: MANUAL LEADS + CSV -->
+  <div class="panel" id="tab-manual">
+    <div class="card">
+      <h2>ম্যানুয়াল লিড যোগ করুন</h2>
+      <p class="sub">LinkedIn, Clutch, Upwork ইত্যাদি থেকে ম্যানুয়ালি খুঁজে পাওয়া ক্লায়েন্ট এখানে যোগ করুন — সব এক জায়গায় জমা থাকবে।</p>
+      <div class="row">
+        <div><label>কোম্পানি / নাম</label><input type="text" id="mName"></div>
+        <div><label>দেশ</label><input type="text" id="mCountry" placeholder="USA / UK / Canada"></div>
+      </div>
+      <div class="row">
+        <div><label>ওয়েবসাইট / প্রোফাইল লিংক</label><input type="text" id="mLink"></div>
+        <div><label>যোগাযোগ (ইমেইল/ফোন)</label><input type="text" id="mContact"></div>
+      </div>
+      <label>প্রয়োজন / নোট</label>
+      <input type="text" id="mNeed" placeholder="যেমন: needs new logo, outdated website, no social presence">
+      <button class="primary" id="addManualBtn">লিড যোগ করুন</button>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">সব লিড <span class="badge" id="leadCount">0</span></h2>
+        <div>
+          <button class="secondary" id="exportBtn"><span>CSV এক্সপোর্ট</span></button>
+          <button class="secondary" id="copySheetBtn">Google Sheet-এ পেস্ট করার জন্য কপি</button>
+          <button class="secondary" id="clearBtn">সব মুছুন</button>
+        </div>
+      </div>
+      <table id="leadsTable">
+        <thead><tr><th>নাম</th><th>দেশ</th><th>লিংক/যোগাযোগ</th><th>নোট</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="empty" id="leadsEmpty">এখনো কোনো লিড যোগ করা হয়নি</div>
+      <div class="note">
+        <strong>Google Sheet-এ নেওয়ার ২টা উপায়:</strong><br>
+        ১) "CSV এক্সপোর্ট" চাপুন → Google Sheets খুলে File → Import → Upload → ওই ফাইলটা দিন।<br>
+        ২) অথবা "Google Sheet-এ পেস্ট করার জন্য কপি" চাপুন → খালি Google Sheet-এর A1 সেলে ক্লিক করে Ctrl+V (Mac: Cmd+V) চাপুন — সব ডাটা কলাম আকারে বসে যাবে।
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GUIDE -->
+  <div class="panel" id="tab-guide">
+    <div class="warn-box">
+      যেসব পদ্ধতি এখানে বাদ দেওয়া হয়েছে ইচ্ছাকৃতভাবে: mass email scraping, fake review সাপ্লাই, Google Voice নাম্বার বিক্রির জন্য ক্লায়েন্ট খোঁজা। এগুলো প্ল্যাটফর্ম পলিসি ও আইন ভঙ্গ করে এবং আপনার একাউন্ট/ব্যবসা ঝুঁকিতে ফেলতে পারে।
+    </div>
+
+    <div class="card">
+      <h2>ম্যানুয়াল সার্চ স্ট্র্যাটেজি (web/graphic design ক্লায়েন্টের জন্য)</h2>
+
+      <div class="strategy">
+        <h3>১. Google Dork দিয়ে দুর্বল ওয়েবসাইট খুঁজুন</h3>
+        <p>যেসব বিজনেসের ওয়েবসাইট নেই বা পুরনো, তারাই সবচেয়ে সহজ প্রসপেক্ট। সার্চ বক্সে লিখুন:</p>
+        <code>site:facebook.com "restaurant" "Austin TX" -site:squarespace.com</code>
+        <code>"small business" "Manchester" intitle:"under construction"</code>
+      </div>
+
+      <div class="strategy">
+        <h3>২. LinkedIn Boolean সার্চ</h3>
+        <p>LinkedIn সার্চ বক্সে (ফ্রি একাউন্টেও কাজ করে):</p>
+        <code>"marketing manager" AND "startup" AND "USA" -agency</code>
+        <p>ফিল্টার করুন: Location = United Kingdom/USA, Industry = Retail/Hospitality/Real Estate (এরা প্রায়ই ব্র্যান্ডিং/ওয়েবসাইট দরকার হয়)।</p>
+      </div>
+
+      <div class="strategy">
+        <h3>৩. Clutch.co / GoodFirms</h3>
+        <p>এখানে কোম্পানিরা নিজেরাই সার্ভিস খুঁজতে আসে অথবা রিভিউ লিখতে আসে — অনেক সময় "looking for" পোস্টও পাওয়া যায়। কম্পিটিটর এজেন্সির ক্লায়েন্ট লিস্টও দেখা যায় (পাবলিক কেস স্টাডি থেকে আইডিয়া নেওয়ার জন্য)।</p>
+      </div>
+
+      <div class="strategy">
+        <h3>৪. Upwork/Fiverr এর বাইরে — Reddit ও ফেসবুক গ্রুপ</h3>
+        <p>Reddit-এ r/smallbusiness, r/entrepreneur সাবরেডিটে মানুষ প্রায়ই "need a designer/website" পোস্ট করে। ফেসবুক গ্রুপে "USA small business owners", "UK startup founders" লিখে গ্রুপ খুঁজুন, জয়েন করুন, প্রয়োজন পোস্ট দেখলে রেসপন্স দিন।</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Apollo.io / Hunter.io দিয়ে B2B ইমেইল ফাইন্ডার</h2>
+      <p class="sub">এগুলো লিগ্যাল B2B ডাটাবেস — কোম্পানি নিজেরাই এই তথ্য পাবলিক করে রাখে, আর এই টুলগুলো তা সংগঠিত করে দেয়।</p>
+      <div class="strategy">
+        <h3>Hunter.io Domain Search</h3>
+        <p>ফ্রি প্ল্যানে মাসে ২৫টা সার্চ পাবেন। যেকোনো কোম্পানির ওয়েবসাইট ডোমেইন দিলে সেই কোম্পানির ইমেইল প্যাটার্ন ও নাম বের করে দেয়।</p>
+        <code>https://hunter.io → Domain Search → company.com লিখুন</code>
+      </div>
+      <div class="strategy">
+        <h3>Apollo.io</h3>
+        <p>ফ্রি প্ল্যানে সীমিত ক্রেডিট দিয়ে industry + location + company size ফিল্টার করে লিড লিস্ট বানাতে পারবেন, CSV এক্সপোর্টও করা যায়।</p>
+        <code>https://apollo.io → Search → filter: Location=UK, Industry=Retail</code>
+      </div>
+      <div class="note">
+        দুটোই সাইনআপ করলে ফ্রি ক্রেডিট দেয় — API key নিয়ে চাইলে পরে আমি এই টুলেই Hunter/Apollo সার্চ ফিচার যোগ করে দিতে পারি (আপনার নিজের API key দিয়ে)।
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: B2B EMAIL FINDER -->
+  <div class="panel" id="tab-b2b">
+
+    <div class="card">
+      <h2>Hunter.io — Domain Search</h2>
+      <p class="sub">ফ্রি প্ল্যানে মাসে ২৫টা সার্চ। নিজের API key <a href="https://hunter.io/api-keys" target="_blank">এখান থেকে</a> ফ্রি সাইনআপ করে নিন।</p>
+      <div class="row">
+        <div><label>Hunter.io API Key</label><input type="password" id="hunterKey" placeholder="আপনার key"></div>
+        <div><label>কোম্পানির ডোমেইন</label><input type="text" id="hunterDomain" placeholder="যেমন: example.com"></div>
+      </div>
+      <button class="primary" id="hunterBtn">সার্চ করুন</button>
+      <div id="hunterStatus" class="small" style="margin-top:8px;"></div>
+      <table id="hunterTable" style="display:none;">
+        <thead><tr><th>নাম</th><th>ইমেইল</th><th>পদবি</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Snov.io — Domain Emails</h2>
+      <p class="sub">ফ্রি প্ল্যানে মাসে ৫০ ক্রেডিট। <a href="https://app.snov.io/api-setting" target="_blank">এখান থেকে</a> Client ID ও Secret নিন (Settings → API)।</p>
+      <div class="row">
+        <div><label>Client ID</label><input type="password" id="snovId" placeholder="Client ID"></div>
+        <div><label>Client Secret</label><input type="password" id="snovSecret" placeholder="Client Secret"></div>
+      </div>
+      <label>কোম্পানির ডোমেইন</label>
+      <input type="text" id="snovDomain" placeholder="যেমন: example.com">
+      <button class="primary" id="snovBtn">সার্চ করুন</button>
+      <div id="snovStatus" class="small" style="margin-top:8px;"></div>
+      <table id="snovTable" style="display:none;">
+        <thead><tr><th>ইমেইল</th><th>স্ট্যাটাস</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="note">Snov.io/Hunter.io এর API ব্রাউজার থেকে সরাসরি কল ব্লক (CORS) করলে এরর দেখাবে — তখন key ও domain দিয়ে তাদের নিজেদের ড্যাশবোর্ডে সরাসরি সার্চ করুন, ফলাফল একই থাকবে, শুধু এই টুল থেকে অটো-ফেচ হবে না।</div>
+    </div>
+
+    <div class="card">
+      <h2>Apollo.io — কীভাবে ব্যবহার করবেন</h2>
+      <p class="sub">Apollo-এর API ফ্রি প্ল্যানে সীমিত, তাই সবচেয়ে ভালো হয় তাদের ওয়েব অ্যাপ সরাসরি ব্যবহার করা:</p>
+      <div class="strategy">
+        <h3>ধাপে ধাপে</h3>
+        <p>১. <a href="https://apollo.io" target="_blank">apollo.io</a>-তে ফ্রি সাইনআপ করুন<br>
+        ২. Search → People বা Companies-এ যান<br>
+        ৩. ফিল্টার করুন: Location = United States/United Kingdom, Industry = আপনার টার্গেট (Retail, Real Estate, Hospitality ইত্যাদি), Company size = 1-50 (ছোট বিজনেস, এরা সাধারণত নিজে ডিজাইনার রাখে না)<br>
+        ৪. রেজাল্ট লিস্ট থেকে "Export" চেপে CSV ডাউনলোড করুন — সেটা এই টুলের ম্যানুয়াল লিড ট্যাবে কপি করে নিতে পারেন</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>LinkedIn Sales Navigator — কীভাবে ব্যবহার করবেন</h2>
+      <div class="warn-box" style="margin-bottom:14px;">
+        LinkedIn-এর ডাটা bot/script দিয়ে অটো-স্ক্র্যাপ করা তাদের ব্যবহারবিধিতে নিষিদ্ধ এবং একাউন্ট রেস্ট্রিকশনের ঝুঁকি আছে — তাই এটা ম্যানুয়ালিই ব্যবহার করতে হবে।
+      </div>
+      <div class="strategy">
+        <h3>টার্গেট লোকেশন + ইন্ডাস্ট্রি সেট করা</h3>
+        <p>Sales Navigator-এর Advanced filters-এ:<br>
+        • <strong>Geography</strong> → United States / United Kingdom / নির্দিষ্ট স্টেট-শহর<br>
+        • <strong>Industry</strong> → Marketing & Advertising, Retail, Real Estate, E-commerce (এরা প্রায়ই ডিজাইন/প্রোমোশন সার্ভিস দরকার হয়)<br>
+        • <strong>Company headcount</strong> → 1-50 বা 51-200 (ছোট-মাঝারি কোম্পানি, ইন-হাউজ ডিজাইনার কম থাকে)<br>
+        • <strong>Posted content keywords</strong> → "rebrand", "new website", "hiring designer" লিখে সার্চ করলে সরাসরি প্রয়োজনীয় লিড পাবেন</p>
+      </div>
+      <div class="strategy">
+        <h3>রেজাল্ট এই টুলে আনা</h3>
+        <p>Sales Navigator নিজে থেকে bulk export দেয় না (ম্যানুয়ালি করতে হয়) — যাদের সাথে কথা বলবেন ভাবছেন, তাদের নাম/কোম্পানি/লিংক এই পেজের "ম্যানুয়াল লিড" ট্যাবে একটা একটা করে যোগ করুন, তারপর CSV/Sheet এ এক্সপোর্ট করুন।</p>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  let leads = [];
+
+  // Remember API keys locally so you don't have to re-type them every visit.
+  // Note: this only works once the file is hosted on a real website (GitHub Pages/Netlify) —
+  // it won't persist inside Claude's in-chat preview.
+  const KEY_FIELDS = ['apiKey','hunterKey','snovId','snovSecret'];
+  function loadSavedKeys(){
+    try{
+      KEY_FIELDS.forEach(id=>{
+        const saved = localStorage.getItem('lft_'+id);
+        if(saved) document.getElementById(id).value = saved;
+      });
+    }catch(e){ /* storage unavailable, ignore */ }
+  }
+  function saveKey(id){
+    try{ localStorage.setItem('lft_'+id, document.getElementById(id).value.trim()); }catch(e){ /* ignore */ }
+  }
+  KEY_FIELDS.forEach(id=>{
+    document.getElementById(id)?.addEventListener('change', ()=>saveKey(id));
+  });
+  loadSavedKeys();
+
+  function renderLeads(){
+    const tbody = document.querySelector('#leadsTable tbody');
+    tbody.innerHTML = '';
+    document.getElementById('leadCount').textContent = leads.length;
+    document.getElementById('leadsEmpty').style.display = leads.length ? 'none' : 'block';
+    document.getElementById('leadsTable').style.display = leads.length ? 'table' : 'none';
+    leads.forEach((l, i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${esc(l.name)}</td><td>${esc(l.country)}</td><td>${esc(l.contact)}</td><td>${esc(l.need)}</td><td><button class="del-btn" data-i="${i}">মুছুন</button></td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('.del-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{ leads.splice(+b.dataset.i,1); renderLeads(); });
+    });
+  }
+
+  function esc(s){
+    return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  document.getElementById('addManualBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('mName').value.trim();
+    if(!name){ document.getElementById('mName').focus(); return; }
+    leads.push({
+      name,
+      country: document.getElementById('mCountry').value.trim(),
+      link: document.getElementById('mLink').value.trim(),
+      contact: [document.getElementById('mLink').value.trim(), document.getElementById('mContact').value.trim()].filter(Boolean).join(' / '),
+      need: document.getElementById('mNeed').value.trim()
+    });
+    ['mName','mCountry','mLink','mContact','mNeed'].forEach(id=>document.getElementById(id).value='');
+    renderLeads();
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    if(leads.length && confirm('সব লিড মুছে ফেলবেন?')){ leads = []; renderLeads(); }
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', ()=>{
+    if(!leads.length){ alert('এখনো কোনো লিড নেই।'); return; }
+    const header = ['Name','Country','Contact','Need/Notes'];
+    const rows = leads.map(l=>[l.name,l.country,l.contact,l.need]);
+    const csv = [header, ...rows].map(r=>r.map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'leads.csv'; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('copySheetBtn').addEventListener('click', async ()=>{
+    if(!leads.length){ alert('এখনো কোনো লিড নেই।'); return; }
+    const header = ['Name','Country','Contact','Need/Notes'];
+    const rows = leads.map(l=>[l.name,l.country,l.contact,l.need]);
+    const tsv = [header, ...rows].map(r=>r.join('\t')).join('\n');
+    try{
+      await navigator.clipboard.writeText(tsv);
+      const btn = document.getElementById('copySheetBtn');
+      const old = btn.textContent;
+      btn.textContent = 'কপি হয়েছে ✓';
+      setTimeout(()=>{ btn.textContent = old; }, 1800);
+    }catch(e){
+      alert('কপি করা যায়নি — ব্রাউজার পারমিশন চেক করুন।');
+    }
+  });
+
+  document.getElementById('hunterBtn').addEventListener('click', async ()=>{
+    const key = document.getElementById('hunterKey').value.trim();
+    const domain = document.getElementById('hunterDomain').value.trim();
+    const status = document.getElementById('hunterStatus');
+    const table = document.getElementById('hunterTable');
+    if(!key || !domain){ status.textContent = 'API key ও ডোমেইন দুটোই দিন।'; return; }
+    status.textContent = 'সার্চ করা হচ্ছে...';
+    table.style.display = 'none';
+    try{
+      const res = await fetch(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(key)}`);
+      const data = await res.json();
+      if(!res.ok){ status.textContent = 'এরর: ' + (data.errors?.[0]?.details || 'key বা ডোমেইন চেক করুন'); return; }
+      const emails = data.data?.emails || [];
+      status.textContent = emails.length ? `${emails.length} টি ইমেইল পাওয়া গেছে` : 'কোনো ইমেইল পাওয়া যায়নি।';
+      const tbody = table.querySelector('tbody');
+      tbody.innerHTML = '';
+      emails.forEach(e=>{
+        const name = [e.first_name, e.last_name].filter(Boolean).join(' ');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${esc(name)}</td><td>${esc(e.value)}</td><td>${esc(e.position||'')}</td><td><button class="secondary add-lead-btn">লিড এ যোগ করুন</button></td>`;
+        tr.querySelector('.add-lead-btn').addEventListener('click', ()=>{
+          leads.push({ name: name || domain, country: '', contact: e.value, need: e.position||'' });
+          renderLeads();
+        });
+        tbody.appendChild(tr);
+      });
+      table.style.display = emails.length ? 'table' : 'none';
+    }catch(e){
+      status.textContent = 'কল ব্লক হয়েছে (CORS) — Hunter.io ড্যাশবোর্ডে সরাসরি সার্চ করুন।';
+    }
+  });
+
+  document.getElementById('snovBtn').addEventListener('click', async ()=>{
+    const id = document.getElementById('snovId').value.trim();
+    const secret = document.getElementById('snovSecret').value.trim();
+    const domain = document.getElementById('snovDomain').value.trim();
+    const status = document.getElementById('snovStatus');
+    const table = document.getElementById('snovTable');
+    if(!id || !secret || !domain){ status.textContent = 'Client ID, Secret ও ডোমেইন — সবগুলো দিন।'; return; }
+    status.textContent = 'টোকেন নেওয়া হচ্ছে...';
+    table.style.display = 'none';
+    try{
+      const tokenRes = await fetch('https://api.snov.io/v1/oauth/access_token', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ grant_type:'client_credentials', client_id:id, client_secret:secret })
+      });
+      const tokenData = await tokenRes.json();
+      if(!tokenRes.ok || !tokenData.access_token){ status.textContent = 'টোকেন এরর — Client ID/Secret চেক করুন।'; return; }
+
+      status.textContent = 'সার্চ করা হচ্ছে...';
+      const res = await fetch(`https://api.snov.io/v2/domain-emails-with-info?domain=${encodeURIComponent(domain)}&type=all&limit=20&access_token=${tokenData.access_token}`);
+      const data = await res.json();
+      const found = data.emails || [];
+      status.textContent = found.length ? `${found.length} টি ফলাফল পাওয়া গেছে` : 'কোনো ইমেইল পাওয়া যায়নি।';
+      const tbody = table.querySelector('tbody');
+      tbody.innerHTML = '';
+      found.forEach(e=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${esc(e.email||'')}</td><td>${esc(e.status||'')}</td><td><button class="secondary add-lead-btn">লিড এ যোগ করুন</button></td>`;
+        tr.querySelector('.add-lead-btn').addEventListener('click', ()=>{
+          leads.push({ name: domain, country: '', contact: e.email||'', need: '' });
+          renderLeads();
+        });
+        tbody.appendChild(tr);
+      });
+      table.style.display = found.length ? 'table' : 'none';
+    }catch(e){
+      status.textContent = 'কল ব্লক হয়েছে (CORS) — Snov.io ড্যাশবোর্ডে সরাসরি সার্চ করুন।';
+    }
+  });
+
+  function renderSearchResults(places, location){
+    const status = document.getElementById('searchStatus');
+    status.textContent = places.length ? `${places.length} টি ফলাফল পাওয়া গেছে` : 'কোনো ফলাফল পাওয়া যায়নি — শব্দ পাল্টে বা লোকেশন আরেকটু নির্দিষ্ট করে চেষ্টা করুন।';
+    const tbody = document.querySelector('#resultsTable tbody');
+    tbody.innerHTML = '';
+    places.forEach(p=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${esc(p.name)}</td><td>${esc(p.addr)}</td><td>${esc(p.phone)}</td><td>${p.site?`<a href="${esc(p.site)}" target="_blank">লিংক</a>`:''}</td><td><button class="secondary add-lead-btn">লিড এ যোগ করুন</button></td>`;
+      tr.querySelector('.add-lead-btn').addEventListener('click', ()=>{
+        leads.push({ name: p.name, country: location, contact: [p.site, p.phone].filter(Boolean).join(' / '), need: '' });
+        renderLeads();
+        document.querySelector('.tab-btn[data-tab="manual"]').click();
+      });
+      tbody.appendChild(tr);
+    });
+    document.getElementById('resultCount').textContent = places.length;
+    document.getElementById('resultsCard').style.display = places.length ? 'block' : 'none';
+  }
+
+  async function searchGooglePlaces(key, keyword, location){
+    const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': key,
+        'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.internationalPhoneNumber,places.websiteUri'
+      },
+      body: JSON.stringify({ textQuery: `${keyword} in ${location}` })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error?.message || 'Google Places এরর — key/কোটা চেক করুন।');
+    return (data.places||[]).map(p=>({
+      name: p.displayName?.text || '',
+      addr: p.formattedAddress || '',
+      phone: p.internationalPhoneNumber || '',
+      site: p.websiteUri || ''
+    }));
+  }
+
+  async function searchOSM(keyword, location){
+    const q = encodeURIComponent(`${keyword} in ${location}`);
+    const url = `https://nominatim.openstreetmap.org/search?q=${q}&format=jsonv2&addressdetails=1&extratags=1&limit=20`;
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if(!res.ok) throw new Error('সার্চ সার্ভার এখন সাড়া দিচ্ছে না, একটু পরে চেষ্টা করুন।');
+    const places = await res.json();
+    return places.map(p=>({
+      name: p.namedetails?.name || p.display_name.split(',')[0] || '',
+      addr: p.display_name || '',
+      phone: p.extratags?.phone || p.extratags?.['contact:phone'] || '',
+      site: p.extratags?.website || p.extratags?.['contact:website'] || ''
+    }));
+  }
+
+  document.getElementById('searchBtn').addEventListener('click', async ()=>{
+    const key = document.getElementById('apiKey').value.trim();
+    const keyword = document.getElementById('keyword').value.trim();
+    const location = document.getElementById('location').value.trim();
+    const status = document.getElementById('searchStatus');
+    if(!keyword || !location){ status.textContent = 'বিজনেসের ধরন ও লোকেশন দুটোই দিন।'; return; }
+
+    status.textContent = 'সার্চ করা হচ্ছে...';
+    document.getElementById('resultsCard').style.display = 'none';
+
+    try{
+      const places = key ? await searchGooglePlaces(key, keyword, location) : await searchOSM(keyword, location);
+      renderSearchResults(places, location);
+    }catch(e){
+      status.textContent = e.message || 'নেটওয়ার্ক এরর — ইন্টারনেট কানেকশন চেক করুন।';
+    }
+  });
+
+  renderLeads();
+</script>
+
+</body>
+</html>
